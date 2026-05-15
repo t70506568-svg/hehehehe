@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Lato:wght@300;400;700&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #1a0a2e 0%, #2d1157 30%, #1a0a2e 60%, #0d0620 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Lato', sans-serif;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  .stars {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .star {
+    position: absolute;
+    background: white;
+    border-radius: 50%;
+    animation: twinkle var(--d, 3s) ease-in-out infinite;
+  }
+
+  @keyframes twinkle {
+    0%, 100% { opacity: 0.2; transform: scale(1); }
+    50% { opacity: 1; transform: scale(1.4); }
+  }
+
+  .petals-bg {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+  }
+
+  .petal {
+    position: absolute;
+    width: 8px;
+    height: 14px;
+    background: radial-gradient(ellipse, rgba(255,150,180,0.6), rgba(200,50,100,0.2));
+    border-radius: 50% 50% 50% 0;
+    animation: fallPetal linear infinite;
+    top: -20px;
+  }
+
+  @keyframes fallPetal {
+    0% { transform: translateY(0) rotate(0deg) translateX(0); opacity: 0.8; }
+    100% { transform: translateY(100vh) rotate(720deg) translateX(50px); opacity: 0; }
+  }
+
+  .container {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 28px;
+    padding: 30px 20px;
+    max-width: 700px;
+    width: 100%;
+  }
+
+  .title-area {
+    text-align: center;
+    animation: fadeDown 0.8s ease;
+  }
+
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .title-area h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.4rem;
+    color: #fff;
+    text-shadow: 0 0 30px rgba(255,150,200,0.8), 0 0 60px rgba(200,80,180,0.4);
+    letter-spacing: 2px;
+  }
+
+  .title-area p {
+    color: rgba(255,200,220,0.7);
+    font-size: 0.9rem;
+    margin-top: 6px;
+    letter-spacing: 1px;
+  }
+
+  .spin-counter {
+    background: rgba(255,255,255,0.08);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255,150,200,0.25);
+    border-radius: 50px;
+    padding: 8px 24px;
+    color: rgba(255,200,220,0.9);
+    font-size: 0.85rem;
+    letter-spacing: 1px;
+  }
+
+  .spin-counter span {
+    color: #ff80b0;
+    font-weight: 700;
+    font-size: 1.1rem;
+  }
+
+  .wheel-section {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .wheel-glow {
+    position: absolute;
+    width: 340px;
+    height: 340px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,80,160,0.15) 0%, transparent 70%);
+    animation: pulseGlow 2s ease-in-out infinite;
+    pointer-events: none;
+  }
+
+  @keyframes pulseGlow {
+    0%, 100% { transform: scale(1); opacity: 0.6; }
+    50% { transform: scale(1.1); opacity: 1; }
+  }
+
+  .wheel-wrapper {
+    position: relative;
+    width: 300px;
+    height: 300px;
+  }
+
+  canvas#wheelCanvas {
+    border-radius: 50%;
+    filter: drop-shadow(0 0 20px rgba(255,80,160,0.5));
+  }
+
+  .wheel-center {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 44px; height: 44px;
+    background: linear-gradient(135deg, #ff80b0, #c040a0);
+    border-radius: 50%;
+    border: 3px solid rgba(255,255,255,0.4);
+    box-shadow: 0 0 20px rgba(255,80,160,0.8);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.3rem;
+    cursor: pointer;
+    z-index: 5;
+    transition: transform 0.2s;
+  }
+
+  .wheel-center:hover { transform: translate(-50%, -50%) scale(1.1); }
+
+  .pointer {
+    position: absolute;
+    top: -18px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0;
+    height: 0;
+    border-left: 12px solid transparent;
+    border-right: 12px solid transparent;
+    border-top: 28px solid #ff4d8a;
+    filter: drop-shadow(0 0 8px rgba(255,77,138,0.8));
+    z-index: 5;
+  }
+
+  .spin-btn {
+    position: relative;
+    padding: 14px 50px;
+    border: none;
+    border-radius: 50px;
+    background: linear-gradient(135deg, #ff4d8a, #c030a0, #8020c0);
+    color: white;
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    letter-spacing: 2px;
+    cursor: pointer;
+    overflow: hidden;
+    transition: all 0.3s;
+    box-shadow: 0 4px 30px rgba(255,77,138,0.5);
+  }
+
+  .spin-btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,0.2), transparent);
+    border-radius: 50px;
+  }
+
+  .spin-btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 40px rgba(255,77,138,0.7);
+  }
+
+  .spin-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .message-card {
+    display: none;
+    background: rgba(255,255,255,0.07);
+    backdrop-filter: blur(30px);
+    border: 1px solid rgba(255,150,200,0.3);
+    border-radius: 20px;
+    padding: 24px 28px;
+    text-align: center;
+    max-width: 440px;
+    width: 100%;
+    animation: popIn 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    box-shadow: 0 8px 40px rgba(255,80,160,0.2), inset 0 1px 0 rgba(255,255,255,0.1);
+  }
+
+  @keyframes popIn {
+    from { opacity: 0; transform: scale(0.7) translateY(20px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+
+  .message-emoji {
+    font-size: 2.5rem;
+    display: block;
+    margin-bottom: 10px;
+    animation: bounceEmoji 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) 0.2s both;
+  }
+
+  @keyframes bounceEmoji {
+    from { transform: scale(0) rotate(-20deg); }
+    to { transform: scale(1) rotate(0); }
+  }
+
+  .message-text {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 1.15rem;
+    color: rgba(255,230,240,0.95);
+    line-height: 1.7;
+    text-shadow: 0 0 20px rgba(255,100,180,0.3);
+  }
+
+  .letter-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background: rgba(10,0,25,0.85);
+    backdrop-filter: blur(10px);
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    animation: fadeIn 0.5s ease;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  .letter-scroll {
+    background: linear-gradient(160deg, rgba(60,15,90,0.95), rgba(25,5,55,0.98));
+    border: 1px solid rgba(255,150,200,0.35);
+    border-radius: 24px;
+    padding: 40px 44px;
+    max-width: 560px;
+    width: 100%;
+    max-height: 85vh;
+    overflow-y: auto;
+    box-shadow: 0 0 80px rgba(200,50,150,0.3), inset 0 1px 0 rgba(255,255,255,0.08);
+    animation: scrollUnfurl 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    position: relative;
+  }
+
+  @keyframes scrollUnfurl {
+    from { opacity: 0; transform: scaleY(0.3) translateY(40px); }
+    to { opacity: 1; transform: scaleY(1) translateY(0); }
+  }
+
+  .letter-scroll::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, transparent, #ff4d8a, #c040ff, #ff4d8a, transparent);
+    border-radius: 24px 24px 0 0;
+  }
+
+  .letter-header {
+    font-family: 'Playfair Display', serif;
+    color: #ff80b0;
+    font-size: 1.5rem;
+    text-align: center;
+    margin-bottom: 6px;
+    text-shadow: 0 0 20px rgba(255,80,160,0.6);
+  }
+
+  .letter-date {
+    text-align: center;
+    color: rgba(255,180,210,0.5);
+    font-size: 0.8rem;
+    margin-bottom: 28px;
+    font-style: italic;
+    letter-spacing: 1px;
+  }
+
+  .letter-body {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 1.02rem;
+    color: rgba(255,230,240,0.9);
+    line-height: 2;
+    white-space: pre-line;
+  }
+
+  .letter-close {
+    margin-top: 28px;
+    width: 100%;
+    padding: 12px;
+    background: linear-gradient(135deg, rgba(255,77,138,0.2), rgba(192,64,160,0.2));
+    border: 1px solid rgba(255,100,180,0.35);
+    border-radius: 50px;
+    color: rgba(255,200,220,0.9);
+    font-family: 'Lato', sans-serif;
+    font-size: 0.9rem;
+    cursor: pointer;
+    letter-spacing: 1px;
+    transition: all 0.3s;
+  }
+
+  .letter-close:hover {
+    background: linear-gradient(135deg, rgba(255,77,138,0.4), rgba(192,64,160,0.4));
+    color: #fff;
+  }
+
+  .hearts-burst {
+    position: fixed;
+    pointer-events: none;
+    z-index: 50;
+    inset: 0;
+  }
+
+  .burst-heart {
+    position: absolute;
+    font-size: 1.5rem;
+    animation: burstFly 1.2s ease-out forwards;
+  }
+
+  @keyframes burstFly {
+    0% { transform: translate(0,0) scale(0) rotate(0deg); opacity: 1; }
+    100% { transform: translate(var(--dx), var(--dy)) scale(1.5) rotate(var(--dr)); opacity: 0; }
+  }
+
+  .progress-dots {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: center;
+    max-width: 340px;
+  }
+
+  .dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: rgba(255,150,200,0.25);
+    border: 1px solid rgba(255,100,180,0.3);
+    transition: all 0.4s;
+  }
+
+  .dot.done {
+    background: linear-gradient(135deg, #ff4d8a, #c040a0);
+    box-shadow: 0 0 8px rgba(255,77,138,0.6);
+    border-color: transparent;
+    transform: scale(1.2);
+  }
+</style>
+</head>
+<body>
+
+<div class="stars" id="stars"></div>
+<div class="petals-bg" id="petals"></div>
+
+<div class="container">
+  <div class="title-area">
+    <h1>💕 Love Wheel</h1>
+    <p>ভালোবাসার চাকা ঘোরাও, হৃদয়ের কথা শোনো</p>
+  </div>
+
+  <div class="spin-counter">
+    Spin <span id="spinCount">0</span> / 15
+  </div>
+
+  <div class="progress-dots" id="progressDots"></div>
+
+  <div class="wheel-section">
+    <div class="wheel-glow"></div>
+    <div class="wheel-wrapper">
+      <div class="pointer"></div>
+      <canvas id="wheelCanvas" width="300" height="300"></canvas>
+      <div class="wheel-center" id="centerBtn" onclick="spinWheel()">💖</div>
+    </div>
+  </div>
+
+  <button class="spin-btn" id="spinBtn" onclick="spinWheel()">✨ ঘোরাও ✨</button>
+
+  <div class="message-card" id="messageCard">
+    <span class="message-emoji" id="msgEmoji">💕</span>
+    <p class="message-text" id="msgText"></p>
+  </div>
+</div>
+
+<div class="letter-overlay" id="letterOverlay">
+  <div class="letter-scroll">
+    <div class="letter-header">💌 তোমার জন্য একটি চিঠি</div>
+    <div class="letter-date" id="letterDate"></div>
+    <div class="letter-body" id="letterBody"></div>
+    <button class="letter-close" onclick="closeLetter()">🌹 বন্ধ করো</button>
+  </div>
+</div>
+
+<div class="hearts-burst" id="heartsBurst"></div>
+
+<script>
+const messages = [
+  { emoji: "🌹", text: "তুমি আমার জীবনের সবচেয়ে সুন্দর ফুল যতই ঝড় আসুক, তুমি সবসময় ফুটে থাকো।" },
+  { emoji: "⭐", text: "রাতের আকাশে লক্ষ তারা আছে, কিন্তু আমার চোখে শুধু তুমিই জ্বলো সবচেয়ে উজ্জ্বল।" },
+  { emoji: "🦋", text: "তোমার হাসি দেখলে মনে হয় পৃথিবীর সব সৌন্দর্য এক জায়গায় এসে মিলেছে।" },
+  { emoji: "🌙", text: "তুমি ছাড়া আমার দিনগুলো কবিতার মতো ছন্দহীন, অর্থহীন, অসম্পূর্ণ।" },
+  { emoji: "💫", text: "প্রতিটি শ্বাসে তোমাকে অনুভব করি তুমি আমার বাতাস, আমার আলো, আমার সব।" },
+  { emoji: "🌊", text: "তোমার ভালোবাসা সমুদ্রের মতো গভীর যত গভীরে যাই, ততই হারিয়ে যেতে ইচ্ছে করে।" },
+  { emoji: "🌸", text: "তুমি আমার কাছে বসন্তের মতো এলেই মন ফুলে ভরে যায়, রঙে রঙিন হয়ে ওঠে জীবন।" },
+  { emoji: "🔥", text: "তোমার স্পর্শে যে উষ্ণতা পাই, সেটুকুই আমার পুরো শীতের আশ্রয়, পুরো জীবনের উত্তাপ।" },
+  { emoji: "🎶", text: "তোমার কণ্ঠস্বর আমার কানে যেন সবচেয়ে মিষ্টি গান বারবার শুনতে মন চায়, কখনো ক্লান্তি আসে না।" },
+  { emoji: "💎", text: "তুমি আমার জীবনের সবচেয়ে দামী রত্ন কোনো মূল্যে বিক্রি হয় না, শুধু হৃদয়ে রাখা যায়।" },
+  { emoji: "🌺", text: "প্রতিটি সকাল তোমার কথা মনে করে শুরু হয়, প্রতিটি রাত তোমাকে স্বপ্নে দেখে শেষ হয়।" },
+  { emoji: "✨", text: "তোমার চোখে যখন তাকাই, মনে হয় পুরো মহাবিশ্ব ওই দুটো চোখের মধ্যে লুকিয়ে আছে।" },
+  { emoji: "🕊️", text: "তুমি আমার কাছে শান্তির প্রতীক তোমার পাশে থাকলে পৃথিবীর কোনো ঝামেলাই বড় মনে হয় না।" },
+  { emoji: "🌈", text: "তুমি আমার জীবনের রংধনু বৃষ্টির পরে এসে সব কষ্ট মুছে দাও, আকাশ আলো করে দাও।" },
+  { emoji: "💝", text: "যদি পৃথিবীতে আবার জন্ম নিতে পারি, প্রতিটি জন্মে শুধু তোমাকেই ভালোবাসতে চাই।" }
+];
+
+const letterText = `প্রিয় তুমি,
+
+এই চিঠিটা লিখতে বসেছি, 
+
+তুমি কি জানো, তুমি আমার জীবনে কীভাবে এলে? এলে না আসলে — আলোর মতো ঢুকে পড়লে। যেখানে অন্ধকার ছিল, সেখানে রোদ এলো। যেখানে নীরবতা ছিল, সেখানে গান এলো। আর আমি বুঝতেও পারিনি কখন এই আলো ছাড়া থাকাটা অসম্ভব হয়ে গেল।
+
+তোমার সাথে থাকলে মনে হয় পৃথিবীটা একটু বেশিই সুন্দর। ছোট্ট ছোট্ট মুহূর্তগুলো — একসাথে চুপ করে বসে থাকা, তোমার হাসির শব্দ, তোমার চোখের কোণে ভাঁজ পড়া — এই সব মুহূর্তগুলো আমি আমার বুকের মধ্যে জমিয়ে রাখি। বৃষ্টির দিনে এগুলো মেলে ধরি, উষ্ণ হই।
+
+তুমি কখনো ভেবো না যে তুমি যথেষ্ট না। তুমি ঠিক যেমন আছো, ঠিক তেমনটাই আমার সব। তোমার ছোট ছোট দুর্বলতাগুলোও আমার কাছে অসীম প্রিয় — কারণ সেগুলোই তোমাকে তুমি বানিয়েছে, আর সেই তুমিটাকেই তো আমি ভালোবাসি।
+
+যদি কোনোদিন মনে হয় পথ হারিয়ে গেছ, মনে রেখো — আমি আছি। যদি কোনোদিন মনে হয় পৃথিবীটা বড় নিষ্ঠুর, মনে রেখো — আমার কাছে তুমি সবচেয়ে নিরাপদ। তোমার জন্য আমার হৃদয়ের দরজা সবসময় খোলা।
+
+ভালোবাসা কতটুকু বলা যায় কলমে? আসলে যায় না। কিন্তু এটুকু জানো — তুমি আমার শ্বাসের মধ্যে আছো, স্বপ্নের মধ্যে আছো, জেগে ওঠার প্রথম ভাবনায় আছো।
+
+তোমাকে অসীম ভালোবাসায়,
+তোমার চান্দাবাজ সাঈদ💕`;
+
+const segments = 8;
+const colors = [
+  ['#6b21a8','#9333ea'], ['#be185d','#ec4899'], ['#7c3aed','#a78bfa'],
+  ['#9d174d','#f472b6'], ['#5b21b6','#8b5cf6'], ['#831843','#fb7185'],
+  ['#4c1d95','#7c3aed'], ['#9f1239','#e11d48']
+];
+
+const canvas = document.getElementById('wheelCanvas');
+const ctx = canvas.getContext('2d');
+let currentAngle = 0;
+let spinning = false;
+let spinsDone = 0;
+
+function drawWheel(angle) {
+  ctx.clearRect(0, 0, 300, 300);
+  const cx = 150, cy = 150, r = 145;
+  const slice = (2 * Math.PI) / segments;
+
+  for (let i = 0; i < segments; i++) {
+    const start = angle + i * slice;
+    const end = start + slice;
+    const [c1, c2] = colors[i % colors.length];
+
+    const grad = ctx.createRadialGradient(cx, cy, 20, cx, cy, r);
+    grad.addColorStop(0, c2 + 'dd');
+    grad.addColorStop(1, c1 + 'ff');
+
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.arc(cx, cy, r, start, end);
+    ctx.closePath();
+    ctx.fillStyle = grad;
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255,150,200,0.25)';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(start + slice / 2);
+    ctx.textAlign = 'right';
+    ctx.fillStyle = 'rgba(255,220,235,0.9)';
+    ctx.font = 'bold 20px serif';
+    ctx.shadowColor = 'rgba(255,100,180,0.6)';
+    ctx.shadowBlur = 6;
+    const emojis = ['💕','✨','🌹','💫','🦋','🌙','💎','🌸'];
+    ctx.fillText(emojis[i % emojis.length], r - 12, 6);
+    ctx.restore();
+  }
+
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, 0, 2 * Math.PI);
+  ctx.strokeStyle = 'rgba(255,100,200,0.4)';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  const inner = ctx.createRadialGradient(cx, cy, 0, cx, cy, 22);
+  inner.addColorStop(0, '#ff80b0');
+  inner.addColorStop(1, '#c040a0');
+  ctx.beginPath();
+  ctx.arc(cx, cy, 22, 0, 2 * Math.PI);
+  ctx.fillStyle = inner;
+  ctx.fill();
+}
+
+function spinWheel() {
+  if (spinning || spinsDone >= 15) return;
+  spinning = true;
+  document.getElementById('spinBtn').disabled = true;
+  document.getElementById('messageCard').style.display = 'none';
+
+  const extraSpins = (5 + Math.random() * 5) * 2 * Math.PI;
+  const targetAngle = currentAngle + extraSpins;
+  const duration = 3000 + Math.random() * 1500;
+  const start = performance.now();
+  const startAngle = currentAngle;
+
+  function easeOut(t) {
+    return 1 - Math.pow(1 - t, 4);
+  }
+
+  function animate(now) {
+    const elapsed = now - start;
+    const progress = Math.min(elapsed / duration, 1);
+    currentAngle = startAngle + (targetAngle - startAngle) * easeOut(progress);
+    drawWheel(currentAngle);
+
+    if (progress < 1) {
+      requestAnimationFrame(animate);
+    } else {
+      currentAngle = targetAngle % (2 * Math.PI);
+      spinning = false;
+      spinsDone++;
+      document.getElementById('spinCount').textContent = spinsDone;
+      updateDots();
+      showMessage();
+
+      if (spinsDone < 15) {
+        document.getElementById('spinBtn').disabled = false;
+      } else {
+        document.getElementById('spinBtn').textContent = '💌 চিঠি পড়ো';
+        document.getElementById('spinBtn').disabled = false;
+        document.getElementById('spinBtn').onclick = showLetter;
+      }
+    }
+  }
+
+  requestAnimationFrame(animate);
+}
+
+function showMessage() {
+  const msg = messages[spinsDone - 1];
+  const card = document.getElementById('messageCard');
+  card.style.display = 'none';
+  setTimeout(() => {
+    document.getElementById('msgEmoji').textContent = msg.emoji;
+    document.getElementById('msgText').textContent = msg.text;
+    card.style.display = 'block';
+    burstHearts();
+  }, 100);
+}
+
+function burstHearts() {
+  const container = document.getElementById('heartsBurst');
+  container.innerHTML = '';
+  const cx = window.innerWidth / 2, cy = window.innerHeight / 2;
+  const heartEmojis = ['💕','❤️','💖','💗','💓','🌹','✨'];
+  for (let i = 0; i < 18; i++) {
+    const h = document.createElement('div');
+    h.className = 'burst-heart';
+    h.textContent = heartEmojis[i % heartEmojis.length];
+    const angle = (i / 18) * 360;
+    const dist = 80 + Math.random() * 120;
+    const dx = Math.cos(angle * Math.PI / 180) * dist;
+    const dy = Math.sin(angle * Math.PI / 180) * dist;
+    const dr = (Math.random() - 0.5) * 360;
+    h.style.cssText = `left:${cx}px; top:${cy}px; --dx:${dx}px; --dy:${dy}px; --dr:${dr}deg; animation-delay:${Math.random()*0.3}s;`;
+    container.appendChild(h);
+  }
+  setTimeout(() => container.innerHTML = '', 2000);
+}
+
+function updateDots() {
+  document.querySelectorAll('.dot').forEach((d, i) => {
+    if (i < spinsDone) d.classList.add('done');
+  });
+}
+
+function showLetter() {
+  const now = new Date();
+  document.getElementById('letterDate').textContent =
+    now.toLocaleDateString('bn-BD', { year:'numeric', month:'long', day:'numeric' });
+  document.getElementById('letterBody').textContent = letterText;
+  const overlay = document.getElementById('letterOverlay');
+  overlay.style.display = 'flex';
+  burstHearts();
+  setTimeout(burstHearts, 600);
+  setTimeout(burstHearts, 1200);
+}
+
+function closeLetter() {
+  document.getElementById('letterOverlay').style.display = 'none';
+}
+
+function initStars() {
+  const container = document.getElementById('stars');
+  for (let i = 0; i < 120; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    const size = 1 + Math.random() * 2.5;
+    s.style.cssText = `width:${size}px; height:${size}px; left:${Math.random()*100}%; top:${Math.random()*100}%; --d:${2+Math.random()*4}s; animation-delay:${Math.random()*4}s;`;
+    container.appendChild(s);
+  }
+}
+
+function initPetals() {
+  const container = document.getElementById('petals');
+  for (let i = 0; i < 20; i++) {
+    const p = document.createElement('div');
+    p.className = 'petal';
+    const dur = 6 + Math.random() * 8;
+    p.style.cssText = `left:${Math.random()*100}%; animation-duration:${dur}s; animation-delay:${Math.random()*8}s; opacity:${0.3+Math.random()*0.5};`;
+    container.appendChild(p);
+  }
+}
+
+function initDots() {
+  const container = document.getElementById('progressDots');
+  for (let i = 0; i < 15; i++) {
+    const d = document.createElement('div');
+    d.className = 'dot';
+    container.appendChild(d);
+  }
+}
+
+initStars();
+initPetals();
+initDots();
+drawWheel(0);
+</script>
+</body>
+</html>
